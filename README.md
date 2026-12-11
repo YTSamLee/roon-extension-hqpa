@@ -126,7 +126,6 @@ Open the examples in a browser:
   Roon Gateway         `http://localhost:9336/roon-gateway`
   Roon Playing         `http://localhost:9336/roon-playing`
   Roon Albums          `http://localhost:9336/roon-albums`
-  Roon Album Details   `http://localhost:9336/roon-album-details`
 
 If accessing the web examples from another device, replace `localhost`
 in the browser URL with the IP address of the machine running the web
