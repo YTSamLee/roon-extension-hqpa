@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="HQPlayer Assistant">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>Roon Albums · HQPlayer Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/roon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/roon-albums.css">
+</head>
+<body>
+  <main class="container-fluid py-3 roon-library-page">
+    <header class="d-flex align-items-center gap-2 mb-3">
+      <img src="/icons/roon.svg" alt="" width="36" height="36">
+      <div>
+        <h1 class="h4 mb-1">Roon Library</h1>
+        <div class="text-body-secondary small">
+          Albums from the active Roon Core
+        </div>
+      </div>
+    </header>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>
+          <i class="bi bi-plug me-1" aria-hidden="true"></i>
+          Connection
+        </strong>
+        <div class="d-flex align-items-center gap-2">
+          <i id="gateway-connection-indicator"
+            class="bi bi-lightbulb-off-fill text-danger"
+            title="Disconnected"
+            aria-label="Disconnected"></i>
+          <span id="gateway-endpoint" class="small text-body-secondary text-break">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>Active Core</strong>
+        <span id="active-core-status" class="status-badge status-disconnected">No Core</span>
+      </div>
+      <div class="card-body">
+        <div id="active-core-name" class="fw-semibold">Waiting for Gateway…</div>
+        <div id="active-core-details" class="small text-body-secondary text-break">—</div>
+        <div id="library-message" class="small text-body-secondary mt-2"
+          role="status" aria-live="polite">Connecting to Roon Gateway…</div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2">
+          <strong>Albums</strong>
+          <span id="album-count" class="small text-body-secondary">—</span>
+        </div>
+        <button id="refresh-button" class="btn btn-sm btn-outline-secondary" type="button" disabled>Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md">
+            <label for="album-filter" class="form-label">Filter this page</label>
+            <input id="album-filter" class="form-control" type="search" placeholder="Filter albums on this page…" autocomplete="off" disabled>
+          </div>
+          <div class="col-6 col-md-auto">
+            <label for="page-size" class="form-label">Per page</label>
+            <select id="page-size" class="form-select" disabled>
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cover-warning" class="alert alert-warning small mt-3 mb-0" hidden>
+          This page uses HTTPS but the Roon Core cover URL uses HTTP. The browser may block these images as mixed content.
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-3">
+          <div id="result-summary" class="small text-body-secondary" role="status" aria-live="polite">Waiting for albums.</div>
+          <nav aria-label="Album pages">
+            <ul id="pagination-top" class="pagination pagination-sm mb-0"></ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Roon albums">
+      <div id="album-grid" class="album-grid">
+        <div class="album-empty">Waiting for Roon Gateway to load albums.</div>
+      </div>
+    </section>
+
+    <nav class="d-flex justify-content-center mt-3" aria-label="Album pages">
+      <ul id="pagination-bottom" class="pagination mb-0"></ul>
+    </nav>
+  </main>
+
+  <div class="hqpa-bottom-spacer" aria-hidden="true"></div>
+  <script src="/roon-albums.js" defer></script>
+</body>
+</html>

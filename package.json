@@ -1,0 +1,45 @@
+
+{
+  "name": "hqplayer-assistant-roon-extension-v2",
+  "version": "2.0.0",
+  "description": "HQPlayer Assistant Roon Extension V2",
+  "main": "gateway.js",
+  "scripts": {
+    "start": "node gateway.js",
+    "test": "node --test test/*.test.js",
+    "build": "npm run build:linux-x64 && npm run build:linux-arm64 && npm run build:win-x64 && npm run build:macos-arm64",
+    "build:linux-x64": "pkg . --target node24-linux-x64 --output dist/hqplayer-assistant-roon-extension-v2-linux-x64",
+    "build:linux-arm64": "pkg . --target node24-linux-arm64 --output dist/hqplayer-assistant-roon-extension-v2-linux-arm64",
+    "build:win-x64": "pkg . --target node24-win-x64 --output dist/hqplayer-assistant-roon-extension-v2-win-x64.exe",
+    "build:macos-arm64": "pkg . --target node24-macos-arm64 --output dist/hqplayer-assistant-roon-extension-v2-macos-arm64"
+  },
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "dependencies": {
+    "node-roon-api": "github:RoonLabs/node-roon-api",
+    "node-roon-api-browse": "github:RoonLabs/node-roon-api-browse",
+    "node-roon-api-image": "github:RoonLabs/node-roon-api-image",
+    "node-roon-api-transport": "github:RoonLabs/node-roon-api-transport",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "6.24.0"
+  },
+  "overrides": {
+    "tar": "^8.1.4"
+  },
+  "pkg": {
+    "scripts": [
+      "gateway.js",
+      "gateway-http.js",
+      "gateway-ws.js",
+      "roon/**/*.js"
+    ]
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

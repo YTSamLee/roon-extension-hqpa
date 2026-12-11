@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="HQPlayer Assistant">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>Roon Album Details · HQPlayer Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/roon.svg">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/roon-album-details.css">
+</head>
+<body>
+  <main class="container-fluid py-3 roon-album-details-page">
+    <header class="d-flex align-items-center gap-3 mb-3">
+      <a class="btn btn-sm btn-outline-secondary"
+        href="/roon-albums.html">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      </a>
+
+      <h1 class="h4 mb-0">Album Details</h1>
+    </header>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>
+          <i class="bi bi-plug me-1" aria-hidden="true"></i>
+          Connection
+        </strong>
+
+        <div class="d-flex align-items-center gap-2">
+          <i id="gateway-connection-indicator"
+            class="bi bi-lightbulb-off-fill text-danger"
+            title="Disconnected"
+            aria-label="Disconnected"></i>
+
+          <span id="gateway-endpoint" class="small text-body-secondary text-break">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="album-hero">
+          <div id="album-cover-wrap" class="album-detail-cover-wrap">
+            <div id="album-cover-placeholder" class="album-detail-cover-placeholder">♪</div>
+          </div>
+          <div class="album-hero-info">
+
+            <h2 id="album-title" class="h3 mb-2">Loading album…</h2>
+            <div id="album-subtitle" class="text-body-secondary"></div>
+            <div id="album-summary" class="small text-body-secondary mt-3">Waiting for album information.</div>
+            <div class="album-actions mt-3">
+              <div class="album-zone-control">
+                <label for="playback-zone" class="form-label small mb-1">Playback Zone</label>
+                <select id="playback-zone" class="form-select form-select-sm">
+                  <option value="">No Zone available</option>
+                </select>
+              </div>
+              <button id="play-album" class="btn btn-primary btn-sm" type="button" disabled>Play Album</button>
+              <button id="queue-album" class="btn btn-outline-primary btn-sm" type="button" disabled>Add Album to Queue</button>
+            </div>
+          </div>
+        </div>
+        <div id="page-message" class="small text-body-secondary mt-3" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <strong>Tracks</strong>
+        <span id="track-count" class="small text-body-secondary">—</span>
+      </div>
+      <div id="track-list" class="list-group list-group-flush">
+        <div class="list-group-item text-body-secondary">Waiting for tracks…</div>
+      </div>
+      <div class="card-footer d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <span id="track-range" class="small text-body-secondary">—</span>
+        <nav aria-label="Track pages">
+          <ul id="track-pagination" class="pagination pagination-sm mb-0"></ul>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <div class="hqpa-bottom-spacer" aria-hidden="true"></div>
+  <script src="/roon-album-details.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+/* public/css/layout.css */
+/* HQPA 全局布局 — Bootstrap 5.3+ */
+
+/* =========================
+ * 安全区域与全局变量
+ * ========================= */
+
+:root {
+  /* 设备安全区域 */
+  --hqpa-safe-top: env(safe-area-inset-top, 0px);
+  --hqpa-safe-right: env(safe-area-inset-right, 0px);
+  --hqpa-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --hqpa-safe-left: env(safe-area-inset-left, 0px);
+
+  /* 页面间距 */
+  --hqpa-header-gap: 1rem;
+  --hqpa-content-gap: 1rem;
+
+  /* PlayBar 内容高度，不包含底部安全区域 */
+  --hqpa-playbar-height: 5.5rem;
+
+  /* 底部固定区域的最小实体高度 */
+  --hqpa-playbar-min-height: .25rem;
+
+  /* 默认底部预留：最小实体高度 + Safe Area */
+  --hqpa-bottom-bar-height: calc(
+    var(--hqpa-playbar-min-height) +
+    var(--hqpa-safe-bottom)
+  );
+}
+
+
+/* =========================
+ * HTML 文档
+ * ========================= */
+
+html {
+  min-height: 100%;
+  background: var(--bs-tertiary-bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+
+/* =========================
+ * 应用主容器
+ * Desktop：固定视口
+ * ========================= */
+
+.hqpa-shell {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  box-sizing: border-box;
+  min-height: 0;
+
+  overflow: hidden;
+
+  /* 顶部、左右及底部安全区域 */
+  padding:
+    var(--hqpa-safe-top)
+    var(--hqpa-safe-right)
+    var(--hqpa-bottom-bar-height)
+    var(--hqpa-safe-left);
+}
+
+
+/* =========================
+ * 页面内容容器
+ * ========================= */
+
+.hqpa-container {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 1rem max(1rem, var(--bs-gutter-x, .75rem));
+}
+
+
+/* =========================
+ * Header / Main / Footer
+ * ========================= */
+
+/* Header 始终处于正常文档流 */
+
+.hqpa-header {
+  position: static;
+
+  flex: 0 0 auto;
+
+  margin-bottom: var(--hqpa-header-gap);
+}
+
+
+/* 页面主体 */
+
+.hqpa-main {
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+
+/* 页面底部内容 */
+
+.hqpa-footer {
+  flex: 0 0 auto;
+}
+
+
+/* =========================
+ * 工作区与内部滚动
+ * ========================= */
+
+.hqpa-workspace {
+  display: grid;
+
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+
+/* Desktop 内部滚动区域 */
+
+.hqpa-scroll {
+  min-width: 0;
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* =========================
+ * 固定底部 PlayBar
+ * ========================= */
+
+.hqpa-bottom-bar {
+  position: fixed;
+
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 1030;
+
+  display: block;
+
+  box-sizing: border-box;
+
+  /* 默认使用最小高度 */
+  height: var(--hqpa-bottom-bar-height);
+
+  /* Safe Area 由 Footer 自身承担 */
+  padding:
+    0
+    var(--hqpa-safe-right)
+    var(--hqpa-safe-bottom)
+    var(--hqpa-safe-left);
+
+  background: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+
+  border-top: 1px solid var(--bs-border-color);
+}
+
+
+/* PlayBar 内部容器 */
+
+.hqpa-bottom-bar-inner {
+  box-sizing: border-box;
+
+  width: 100%;
+  max-width: none;
+  height: var(--hqpa-playbar-height);
+
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+
+/* =========================
+ * PlayBar 状态与高度联动
+ * ========================= */
+
+/*
+ * Playing / Paused：
+ * 完整 PlayBar 高度 + Safe Area。
+ *
+ * Stopped：
+ * .is-compact 控制 Footer 收缩至
+ * 最小实体高度 + Safe Area。
+ *
+ * Shell 和 Footer 是兄弟元素，
+ * 因此分别设置各自的高度。
+ */
+
+
+/* Shell 为正常显示的 PlayBar 预留空间 */
+
+.hqpa-shell:has(~ #hqpaPlayBar:not(.is-compact)) {
+  --hqpa-bottom-bar-height: calc(
+    var(--hqpa-playbar-height) +
+    var(--hqpa-safe-bottom)
+  );
+}
+
+
+/* 正常显示时，Footer 使用完整高度 */
+
+#hqpaPlayBar:not(.is-compact) {
+  height: calc(
+    var(--hqpa-playbar-height) +
+    var(--hqpa-safe-bottom)
+  );
+}
+
+
+/* Stopped：Footer 收缩至最小高度 */
+
+#hqpaPlayBar.is-compact {
+  height: calc(
+    var(--hqpa-playbar-min-height) +
+    var(--hqpa-safe-bottom)
+  );
+}
+
+
+/* Stopped：同步收缩内部容器 */
+
+#hqpaPlayBar.is-compact .hqpa-bottom-bar-inner {
+  height: var(--hqpa-playbar-min-height);
+}
+
+
+/* =========================
+ * 无 PlayBar 页面的底部占位块
+ * ========================= */
+
+/*
+ * 无 PlayBar 页面必须在 HTML 中
+ * 实际挂载 .hqpa-bottom-spacer。
+ *
+ * 占位块固定在视口底部，
+ * 高度为 .25rem + Safe Area。
+ */
+
+.hqpa-bottom-spacer {
+  position: fixed;
+
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 1030;
+
+  display: block;
+
+  box-sizing: border-box;
+
+  /* 最小实体高度 + 底部安全区域 */
+  height: calc(
+    var(--hqpa-playbar-min-height) +
+    var(--hqpa-safe-bottom)
+  );
+
+  padding:
+    0
+    var(--hqpa-safe-right)
+    var(--hqpa-safe-bottom)
+    var(--hqpa-safe-left);
+
+  
+
+  /* 与页面内容背景保持一致，不显示顶部边框 */
+  /*
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+  */
+}
+
+/* =========================
+ * Desktop 底部空间处理
+ * ========================= */
+
+@media (min-width: 768px) {
+
+  /* Desktop 不显示底部占位块 */
+
+  .hqpa-bottom-spacer {
+    display: none;
+  }
+
+  /*
+   * 没有 PlayBar 时：
+   * Shell 不预留底部空间。
+   *
+   * 有 PlayBar 时：
+   * 由 PlayBar 播放状态决定底部预留高度。
+   */
+
+  body:not(:has(#hqpaPlayBar)) .hqpa-shell {
+    --hqpa-bottom-bar-height: 0px;
+  }
+}
+
+/* =========================
+ * Mobile Layout
+ * 移动端自然文档滚动
+ * ========================= */
+
+@media (max-width: 767.98px) {
+
+  /* 移动端 PlayBar 内容高度 */
+
+  :root {
+    --hqpa-playbar-height: 5rem;
+  }
+
+  /* 无 PlayBar 页面显示底部占位块 */
+
+  .hqpa-bottom-spacer {
+    display: block;
+  }
+
+  /* HTML 文档 */
+
+  html,
+  body {
+    width: 100%;
+
+    height: auto;
+    min-height: 100%;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100lvh;
+  }
+
+  /* 应用主容器：恢复自然文档高度 */
+
+  .hqpa-shell {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    min-height: 100vh;
+    min-height: 100lvh;
+
+    overflow: visible;
+
+    /* 顶部及左右安全区域 */
+    padding:
+      var(--hqpa-safe-top)
+      var(--hqpa-safe-right)
+      0
+      var(--hqpa-safe-left);
+  }
+
+
+  /* 页面内容容器 */
+
+  .hqpa-container {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: calc(
+      100lvh - var(--hqpa-safe-top)
+    );
+
+    padding: .75rem;
+
+    /*
+     * 为底部固定区域预留空间。
+     * 高度随 PlayBar 状态变化。
+     * Safe Area 只计算一次。
+     */
+
+    padding-bottom: calc(
+      .75rem +
+      var(--hqpa-bottom-bar-height)
+    );
+  }
+
+
+  /* Header：正常文档流 */
+
+  .hqpa-header {
+    position: static;
+
+    flex: 0 0 auto;
+  }
+
+
+  /* 页面主体 */
+
+  .hqpa-main {
+    flex: 0 0 auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: visible;
+  }
+
+
+  /* 工作区 */
+
+  .hqpa-workspace {
+    display: block;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: visible;
+  }
+
+  /* 使用浏览器原生文档滚动 */
+
+  .hqpa-scroll {
+    width: 100%;
+    height: auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: visible;
+
+    overscroll-behavior: auto;
+    -webkit-overflow-scrolling: auto;
+  }
+
+}
+
+
+/* =========================
+ * Offcanvas / Modal 安全区域
+ * ========================= */
+
+.offcanvas,
+.modal {
+  padding-right: var(--hqpa-safe-right);
+  padding-bottom: var(--hqpa-safe-bottom);
+  padding-left: var(--hqpa-safe-left);
+}
+
+.offcanvas-top,
+.offcanvas-start,
+.offcanvas-end,
+.modal {
+  padding-top: var(--hqpa-safe-top);
+}
+
+
+/* =========================
+ * 全局表单控件字体
+ * ========================= */
+
+/* 防止 iOS 聚焦小字号输入框时自动缩放 */
+
+input,
+select,
+textarea,
+.form-control,
+.form-select,
+.form-control-sm,
+.form-select-sm {
+  font-size: 16px;
+}
+
+
+/* =========================
+ * Dark Theme
+ * ========================= */
+
+[data-bs-theme="dark"] .upnp-explorer-icon {
+  filter: brightness(0) invert(1);
+}

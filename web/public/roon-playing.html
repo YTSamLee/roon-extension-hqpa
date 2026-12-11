@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="HQPlayer Assistant">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>Roon Playing · HQPlayer Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/roon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/roon-playing.css">
+</head>
+<body>
+  <main class="container-fluid py-3 roon-playing-page">
+    <header class="d-flex align-items-center gap-2 mb-3">
+      <img src="/icons/roon.svg" alt="" width="36" height="36">
+
+      <div>
+        <h1 class="h4 mb-1">Roon Playing</h1>
+        <div class="text-body-secondary small">
+          HQPlayer Assistant · Roon Extension test
+        </div>
+      </div>
+    </header>
+
+    <section class="card shadow-sm mb-3 d-none">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>
+          <i class="bi bi-plug me-1" aria-hidden="true"></i>
+          Connection
+        </strong>
+
+        <div class="d-flex align-items-center gap-2">
+          <i id="gateway-indicator"
+            class="bi bi-lightbulb-off-fill text-danger"
+            aria-label="Disconnected"
+            title="Disconnected"></i>
+
+          <span id="gateway-endpoint"
+            class="small text-body-secondary text-break">—</span>
+        </div>
+      </div>
+
+      <div class="card-body" hidden>
+        <div id="connection-message" class="small text-body-secondary" >
+          Connecting to Gateway…
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header">
+        <strong>
+          <i class="bi bi-music-player me-1" aria-hidden="true"></i>
+          Roon Source Selection
+        </strong>
+      </div>
+
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="d-flex align-items-center gap-3">
+              <label for="core-select" class="form-label mb-0 flex-shrink-0">
+                Core
+              </label>
+              <select id="core-select" class="form-select">
+                <option value="">No Core available</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="d-flex align-items-center gap-3">
+              <label for="zone-select" class="form-label mb-0 flex-shrink-0">
+                Zone
+              </label>
+              <select id="zone-select" class="form-select">
+                <option value="">No Zone available</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <strong>
+          <i class="bi bi-play me-1" aria-hidden="true"></i>
+          Now Playing
+        </strong>        
+        <span id="playback-state" class="status-badge status-unknown">Unknown</span>
+      </div>
+      <div class="card-body">
+        <!-- Track Information -->
+        <div class="row g-3 align-items-center">
+          <div class="col-auto">
+            <div class="cover-frame">
+              <img id="cover-image" alt="Album cover" hidden>
+              <div id="cover-placeholder" class="cover-placeholder">♪</div>
+            </div>
+          </div>
+
+          <div class="col min-w-0">
+            <div id="track-title" class="track-title">Nothing playing</div>
+            <div id="track-artist" class="text-body-secondary">—</div>
+            <div id="track-album" class="small text-body-secondary">—</div>
+          </div>
+        </div>
+
+        <!-- Playback Progress -->
+        <div class="mt-4">
+          <input id="seek-slider" class="form-range"
+            type="range" min="0" max="0" step="1" value="0" disabled>
+
+          <div class="d-flex justify-content-between small text-body-secondary">
+            <span id="elapsed-time">0:00</span>
+            <span id="duration-time">0:00</span>
+          </div>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="d-flex gap-2 mt-3">
+          <button id="previous-button"
+            class="btn btn-outline-secondary flex-fill flex-md-grow-0"
+            type="button" title="Previous">
+            <i class="bi bi-skip-backward-fill"></i>
+            <span class="d-none d-md-inline">Previous</span>
+          </button>
+
+          <button id="play-button"
+            class="btn btn-primary flex-fill flex-md-grow-0"
+            type="button" title="Play">
+            <i class="bi bi-play-fill"></i>
+            <span class="d-none d-md-inline">Play</span>
+          </button>
+
+          <button id="pause-button"
+            class="btn btn-outline-secondary flex-fill flex-md-grow-0"
+            type="button" title="Pause">
+            <i class="bi bi-pause-fill"></i>
+            <span class="d-none d-md-inline">Pause</span>
+          </button>
+
+          <button id="stop-button"
+            class="btn btn-outline-secondary flex-fill flex-md-grow-0"
+            type="button" title="Stop">
+            <i class="bi bi-stop-fill"></i>
+            <span class="d-none d-md-inline">Stop</span>
+          </button>
+
+          <button id="next-button"
+            class="btn btn-outline-secondary flex-fill flex-md-grow-0"
+            type="button" title="Next">
+            <i class="bi bi-skip-forward-fill"></i>
+            <span class="d-none d-md-inline">Next</span>
+          </button>
+        </div>
+
+        <div id="transport-message"
+          class="small text-body-secondary mt-2"
+          role="status"></div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header">
+        <strong>
+          <i class="bi bi-volume-up me-1" aria-hidden="true"></i>
+          Output Volume
+        </strong>            
+      </div>
+
+      <div class="card-body">
+        <div id="output-select-row" class="mb-3" hidden>
+          <label for="output-select" class="form-label">Output</label>
+          <select id="output-select" class="form-select">
+            <option value="">No Output available</option>
+          </select>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button id="volume-down-button" class="btn btn-outline-secondary" type="button"
+            title="Decrease volume by 1" aria-label="Decrease volume by 1" disabled>
+            <i class="bi bi-volume-down" aria-hidden="true"></i>
+          </button>
+          <input id="volume-slider" class="form-range flex-grow-1 mb-0" type="range"
+            min="-60" max="0" step="1" value="-3" aria-label="Output volume" disabled>
+          <button id="volume-up-button" class="btn btn-outline-secondary" type="button"
+            title="Increase volume by 1" aria-label="Increase volume by 1" disabled>
+            <i class="bi bi-volume-up" aria-hidden="true"></i>
+          </button>
+          <output id="volume-value" class="small text-body-secondary text-nowrap" for="volume-slider">—</output>
+        </div>
+        <div id="volume-message" class="small text-body-secondary mt-1" role="status"></div>
+      </div>
+
+    </section>
+
+    <section class="card shadow-sm mb-3" id="transport-settings-card">
+      <div class="card-header">
+        <strong><i class="bi bi-sliders me-1" aria-hidden="true"></i> Playback Settings</strong>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="small text-body-secondary mb-1">Shuffle</div>
+            <div class="btn-group" role="group" aria-label="Shuffle mode">
+              <button id="shuffle-off" class="btn btn-outline-secondary" type="button"
+                title="Sequential" aria-label="Sequential" aria-pressed="true" disabled>
+                <i class="bi bi-list-ol" aria-hidden="true"></i>
+              </button>
+              <button id="shuffle-on" class="btn btn-outline-secondary" type="button"
+                title="Shuffle" aria-label="Shuffle" aria-pressed="false" disabled>
+                <i class="bi bi-shuffle" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="small text-body-secondary mb-1">Repeat</div>
+            <div class="btn-group" role="group" aria-label="Repeat mode">
+              <button id="repeat-off" class="btn btn-outline-secondary" type="button"
+                title="Repeat Off" aria-label="Repeat Off" aria-pressed="true" disabled>
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+              </button>
+              <button id="repeat-all" class="btn btn-outline-secondary" type="button"
+                title="Repeat All" aria-label="Repeat All" aria-pressed="false" disabled>
+                <i class="bi bi-repeat" aria-hidden="true"></i>
+              </button>
+              <button id="repeat-one" class="btn btn-outline-secondary" type="button"
+                title="Repeat One" aria-label="Repeat One" aria-pressed="false" disabled>
+                <i class="bi bi-repeat-1" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="auto-radio-toggle" disabled>
+              <label class="form-check-label" for="auto-radio-toggle">Auto Radio</label>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="small text-body-secondary mb-1">Output</div>
+            <div class="btn-group" role="group" aria-label="Output mute">
+              <button id="mute-off" class="btn btn-outline-secondary" type="button"
+                title="Unmuted" aria-label="Unmuted" aria-pressed="true" disabled>
+                <i class="bi bi-volume-up" aria-hidden="true"></i>
+              </button>
+              <button id="mute-on" class="btn btn-outline-secondary" type="button"
+                title="Muted" aria-label="Muted" aria-pressed="false" disabled>
+                <i class="bi bi-volume-mute" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="settings-message" class="small text-body-secondary mt-2" role="status"></div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <strong>
+          <i class="bi bi-music-note-list me-1" aria-hidden="true"></i>
+          Queue
+        </strong>         
+        <span id="queue-status" class="status-badge status-unknown">Not subscribed</span>
+      </div>
+      <div class="card-body">
+        <div id="queue-info" class="small text-body-secondary mt-2">Waiting for automatic Queue updates.</div>
+        <div id="queue-message" class="small text-danger mt-1" role="status"></div>
+        <div id="queue-list" class="list-group list-group-flush mt-2">
+          <div class="list-group-item text-body-secondary">Queue is not subscribed.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>
+          <i class="bi bi-braces me-1" aria-hidden="true"></i>
+          Gateway State
+        </strong>         
+        <button id="state-refresh" class="btn btn-sm btn-outline-secondary" type="button" title="Refresh">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          <span class="d-none d-md-inline">Refresh</span>
+        </button>
+
+      </div>
+      <div class="card-body">
+        <pre id="state-json" class="state-json mb-0">Waiting for state…</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="hqpa-bottom-spacer" aria-hidden="true"></div>
+  <script src="/roon-playing.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="HQPlayer Assistant">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>Roon Gateway Test · HQPlayer Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/roon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/roon-gateway.css">
+</head>
+<body>
+  <main class="container-fluid py-3 roon-gateway-page">
+    <header class="d-flex align-items-center gap-2 mb-3">
+      <img src="/icons/roon.svg" alt="" width="36" height="36">
+
+      <div>
+        <h1 class="h4 mb-1">Roon Gateway Test</h1>
+        <div class="text-body-secondary small">
+          HQPlayer Assistant · Development tools
+        </div>
+      </div>
+    </header>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>
+          <i class="bi bi-plug me-1" aria-hidden="true"></i>
+          Connection
+        </strong>
+
+        <div class="d-flex align-items-center gap-2">
+          <i id="gateway-connection-indicator"
+            class="bi bi-lightbulb-off-fill text-danger"
+            title="Disconnected"
+            aria-label="Disconnected"></i>
+
+          <span id="gateway-endpoint" class="small text-body-secondary text-break">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>Roon Cores</strong>
+        <span id="core-count" class="small text-body-secondary">0 discovered</span>
+      </div>
+      <div id="core-list" class="list-group list-group-flush">
+        <div class="list-group-item text-body-secondary">No Core information received.</div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Active Core</strong>
+        <span id="active-core-status" class="status-badge status-disconnected">Disconnected</span>
+      </div>
+      <div class="card-body">
+        <div id="active-core-name" class="fw-semibold">No active Core</div>
+        <div id="active-core-id" class="small text-body-secondary text-break">—</div>
+        <div id="active-core-address" class="small text-body-secondary text-break">—</div>
+        <div id="active-core-image-url" class="small text-body-secondary text-break"></div>
+        <div id="active-core-error" class="small text-danger mt-2" hidden></div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Services</strong>
+        <span class="small text-body-secondary">Active Core</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6 col-md-3">
+            <div class="service-tile">
+              <span>Transport</span>
+              <span id="service-transport" class="status-badge status-unknown">Unknown</span>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="service-tile">
+              <span>Browse</span>
+              <span id="service-browse" class="status-badge status-unknown">Unknown</span>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="service-tile">
+              <span>Image</span>
+              <span id="service-image" class="status-badge status-unknown">Unknown</span>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="service-tile">
+              <span>Cover HTTP</span>
+              <span id="service-cover-http" class="status-badge status-unknown">Unknown</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>Transport · Zones</strong>
+        <span id="zone-count" class="small text-body-secondary">0 zones</span>
+      </div>
+      <div id="zone-list" class="list-group list-group-flush">
+        <div class="list-group-item text-body-secondary">No Zone data.</div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>Transport · Queues</strong>
+        <span id="queue-status" class="status-badge status-switching">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md">
+            <label for="queue-zone" class="form-label">Zone</label>
+            <select id="queue-zone" class="form-select">
+              <option value="">No Zone available</option>
+            </select>
+          </div>
+        </div>
+        <div id="queue-message" class="small text-body-secondary mt-2" role="status"></div>
+        <div id="queue-meta" class="small text-body-secondary mt-2"></div>
+        <div id="queue-list" class="list-group list-group-flush mt-2">
+          <div class="list-group-item text-body-secondary">Waiting for automatic Queue data.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <strong>Gateway State</strong>
+        <div class="d-flex align-items-center gap-2">
+          <span id="snapshot-time" class="small text-body-secondary">—</span>
+          <button id="state-refresh" class="btn btn-sm btn-outline-secondary" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <pre id="state-json" class="state-json mb-0">Waiting for state…</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pages without a PlayBar must keep the bottom safe-area spacer mounted. -->
+  <div class="hqpa-bottom-spacer" aria-hidden="true"></div>
+
+  <script src="/roon-gateway.js?v=20261211-queue-auto-4" defer></script>
+</body>
+</html>
