@@ -103,59 +103,58 @@ automatically.
 
 ## Start the Web examples
 
-Start the Gateway first. Then open a second terminal in the project
-directory and start the web server:
+Start the Gateway first. Then open a second terminal in the project directory and start the web server:
 
-``` bash
+```bash
 node web/extension-web.js \
   --gateway-host=<Gateway IP> \
   --gateway-port=9333
 ```
 
-Replace `<Gateway IP>` with the IP address of the machine running the
-Gateway. The web server uses this address to connect to the Gateway. Do
-not use `127.0.0.1` unless the web server and Gateway are running on the
-same machine.
+Replace `<Gateway IP>` with the IP address or hostname used by browser clients to reach the machine running the Gateway.
+
+The web examples connect directly to the Gateway from the browser using its HTTP API and WebSocket endpoint (`/ws/state`). The web server hosts the example pages but does not proxy Gateway connections.
+
+**Important:** The Gateway address must be reachable directly from the browser. Do not use `127.0.0.1` when accessing the examples from another device. Use the Gateway machine's LAN IP address or hostname instead.
 
 The web server listens on port `9336` by default.
 
+
 Open the examples in a browser:
 
-  Example              URL
-  -------------------- --------------------------------------------
-  Roon Gateway         `http://localhost:9336/roon-gateway`
-  Roon Playing         `http://localhost:9336/roon-playing`
-  Roon Albums          `http://localhost:9336/roon-albums`
+| Example | URL |
+|---|---|
+| Roon Gateway | `http://localhost:9336/roon-gateway` |
+| Roon Playing | `http://localhost:9336/roon-playing` |
+| Roon Albums | `http://localhost:9336/roon-albums` |
+| Roon Album Details | `http://localhost:9336/roon-album-details` |
 
-If accessing the web examples from another device, replace `localhost`
-in the browser URL with the IP address of the machine running the web
-server.
+If accessing the web examples from another device, replace `localhost` with the IP address or hostname of the machine running the web server.
+
 
 ## Architecture
 
 ``` text
-                 Roon Core
-                     |
-               Roon API / SDK
-                     |
-              HQPA Gateway
-                  :9333
-                /       \\
-           HTTP API   WebSocket
-                \\       /
-               Web server
-                  :9336
-                     |
+                  Roon Core
+                      |
+                Roon API / SDK
+                      |
+               HQPA Gateway
+                   :9333
+                  /     \
+             HTTP API  WebSocket
+                  \     /
                Browser pages
-          ┌──────────┼──────────┐
-       Gateway    Playing    Albums
-                              |
-                         Album Details
+                      |
+                Web Server
+                   :9336
+                      |
+                Static files
 ```
 
-The Gateway is responsible for communication with Roon Core. The web
-server hosts the browser examples, which obtain Roon data through the
-Gateway.
+
+The Gateway communicates with Roon Core through the Roon API. The web server hosts the browser examples and serves static resources. Browser clients communicate directly with the Gateway through HTTP and WebSocket.
+
 
 ## License
 

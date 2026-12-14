@@ -12,7 +12,6 @@
 const os = require('node:os');
 const net = require('node:net');
 
-
 // -----------------------------------------------------------------------------
 // 常量定义
 // -----------------------------------------------------------------------------
@@ -22,9 +21,9 @@ const ROON_SOOD_SERVICE_ID =
 
 const EXTENSION_CONFIG = Object.freeze({
   extension_id: 'com.hqplayerassistant.gateway',
-  display_name: 'HQPlayer Assistant',
+  display_name: 'roon-extension-hqpa',
   display_version: '2.0.0',
-  publisher: 'HQPlayer Assistant',
+  publisher: 'Roon extension for HQPlayer Assistant',
   email: '563422071@qq.com',
   website: 'https://github.com/YTSamLee'
 });
@@ -100,7 +99,6 @@ function createRoonClient(options = {}) {
     throw new TypeError('A valid Browse adapter is required');
   }
 
-
   // ---------------------------------------------------------------------------
   // 客户端状态
   // ---------------------------------------------------------------------------
@@ -121,7 +119,6 @@ function createRoonClient(options = {}) {
   let autoSelectionRequested = false;
   let autoSelectionPromise = Promise.resolve();
 
-
   // ---------------------------------------------------------------------------
   // Core 地址处理
   // ---------------------------------------------------------------------------
@@ -138,9 +135,11 @@ function createRoonClient(options = {}) {
   function getLocalHttpHost() {
     const addresses = new Set();
 
-    for (const interfaces of Object.values(operatingSystem.networkInterfaces())) {
+    for (const interfaces of Object.values(operatingSystem.networkInterfaces() || {})) {
       for (const item of interfaces || []) {
-        if (item.family === 'IPv4' && !item.internal && network.isIPv4(item.address)) {
+        const isIPv4 = item.family === 'IPv4' || item.family === 4;
+
+        if (isIPv4 && !item.internal && network.isIPv4(item.address)) {
           addresses.add(item.address);
         }
       }
@@ -152,22 +151,38 @@ function createRoonClient(options = {}) {
   // 解析 SDK 连接地址和独立的 HTTP 图片访问地址。
   function getCoreAddress(core, httpHost = null) {
     const endpoint = core?.moo?.transport;
+
     const host = typeof endpoint?.host === 'string'
       ? endpoint.host.trim()
       : '';
+
     const port = Number(endpoint?.port);
 
-    let resolvedHttpHost = typeof httpHost === 'string' && network.isIPv4(httpHost.trim())
-      ? httpHost.trim()
+    // SOOD Discovery 地址优先，确保使用实际发现的 Core 网络地址。
+    const discoveredHost =
+      typeof httpHost === 'string' &&
+      network.isIPv4(httpHost.trim()) &&
+      !isLoopbackHost(httpHost.trim())
+        ? httpHost.trim()
+        : '';
+
+    // SOOD 不可用时，回退到 SDK 提供的有效非回环 IPv4。
+    const sdkHost =
+      network.isIPv4(host) && !isLoopbackHost(host)
+        ? host
+        : '';
+
+    // SDK 仅返回 Loopback 时，尝试使用本机唯一 IPv4；多网卡不作猜测。
+    const localHost = isLoopbackHost(host)
+      ? getLocalHttpHost()
       : '';
 
-    if (network.isIPv4(host) && !isLoopbackHost(host)) {
-      resolvedHttpHost = host;
-    } else if (isLoopbackHost(host) && !resolvedHttpHost) {
-      resolvedHttpHost = getLocalHttpHost() || '';
-    }
+    const resolvedHttpHost = discoveredHost || sdkHost || localHost || '';
 
-    const validPort = Number.isInteger(port) && port >= 1 && port <= 65535;
+    const validPort =
+      Number.isInteger(port) &&
+      port >= 1 &&
+      port <= 65535;
 
     const address = {
       host: host || null,
@@ -180,11 +195,11 @@ function createRoonClient(options = {}) {
       return address;
     }
 
-    address.imageBaseUrl = `http://${resolvedHttpHost}:${port}/api/image/`;
+    address.imageBaseUrl =
+      `http://${resolvedHttpHost}:${port}/api/image/`;
 
     return address;
   }
-
 
   // ---------------------------------------------------------------------------
   // Core Registry 同步
@@ -223,12 +238,11 @@ function createRoonClient(options = {}) {
     registry.on(registry.EVENTS?.REMOVED || 'core:removed', onRegistryRemoved)
   ].filter(listener => typeof listener === 'function');
 
-
   // ---------------------------------------------------------------------------
   // SOOD 地址捕获
   // ---------------------------------------------------------------------------
 
-  // 捕获 SDK 发现消息中的 IPv4 地址，供本机 Core 的 HTTP 服务访问使用。
+  // 捕获 SDK 发现消息中的 IPv4 地址，供 Core HTTP 服务访问使用。
   function watchSoodAddresses(instance, generation) {
     const sood = instance?._sood;
 
@@ -250,6 +264,7 @@ function createRoonClient(options = {}) {
       }
 
       const moo = instance._sood_conns?.[message.props.unique_id];
+
       const httpHost = typeof message.from?.ip === 'string'
         ? message.from.ip.trim()
         : '';
@@ -258,26 +273,32 @@ function createRoonClient(options = {}) {
         return;
       }
 
-      if (coreHttpHosts.has(moo)) {
-        return;
-      }
-
+      // 保存最新的 Core IPv4。
+      // 即使 Core 对象尚未注册，也可以供后续 onCoreFound 使用。
       coreHttpHosts.set(moo, httpHost);
 
       const core = moo.core;
+
       if (!core) {
         return;
       }
 
       const current = registry.getCore(core.core_id);
-      if (current?.core !== core) {
+
+      // 只更新当前有效的 SDK Core 连接对象。
+      if (
+        current?.core !== core ||
+        current.httpHost === httpHost
+      ) {
         return;
       }
 
-      registry.updateCore(core.core_id, getCoreAddress(core, httpHost));
+      registry.updateCore(
+        core.core_id,
+        getCoreAddress(core, httpHost)
+      );
     });
   }
-
 
   // ---------------------------------------------------------------------------
   // Core 自动选择
@@ -343,7 +364,6 @@ function createRoonClient(options = {}) {
     return autoSelectionPromise;
   }
 
-
   // ---------------------------------------------------------------------------
   // Core 发现与断开事件
   // ---------------------------------------------------------------------------
@@ -400,7 +420,6 @@ function createRoonClient(options = {}) {
     }
   }
 
-
   // ---------------------------------------------------------------------------
   // SDK 生命周期
   // ---------------------------------------------------------------------------
@@ -441,8 +460,11 @@ function createRoonClient(options = {}) {
       ]
     });
 
-    roonInstance.start_discovery();
+    // 先注册 SOOD 监听。
     watchSoodAddresses(roonInstance, generation);
+
+    // 再启动 Core Discovery。
+    roonInstance.start_discovery();
 
     logger.log('[roon] discovery started');
 
@@ -490,7 +512,6 @@ function createRoonClient(options = {}) {
     stopping = false;
   }
 
-
   // ---------------------------------------------------------------------------
   // Active Core 接口
   // ---------------------------------------------------------------------------
@@ -536,7 +557,6 @@ function createRoonClient(options = {}) {
       imageBaseUrl: record.imageBaseUrl
     } : null;
   }
-
 
   // ---------------------------------------------------------------------------
   // 请求验证与路由
@@ -739,7 +759,6 @@ function createRoonClient(options = {}) {
     throw unsupported(service, action, 'execute');
   }
 
-
   // ---------------------------------------------------------------------------
   // 资源释放
   // ---------------------------------------------------------------------------
@@ -754,7 +773,6 @@ function createRoonClient(options = {}) {
 
     await session.dispose();
   }
-
 
   // ---------------------------------------------------------------------------
   // 对外接口
