@@ -1,5 +1,7 @@
 # Roon Extension HQPA
 
+[English](README.md) | [简体中文](README-中文.md)
+
 A general-purpose Roon Extension with an HTTP/WebSocket Gateway and
 browser-based web examples for interacting with the Roon API.
 
@@ -69,7 +71,28 @@ browser-based examples:
 -   npm
 -   A running Roon Core accessible on the network
 
-## Installation
+## Deployment Examples
+
+The `deployment/` directory contains deployment examples and ready-to-use
+installation resources for running Roon Extension HQPA Gateway as a
+standalone background service.
+
+It includes:
+
+-   Prebuilt Gateway packages for Linux x64, Linux ARM64, macOS ARM64,
+    and Windows x64.
+-   Platform-specific installation and uninstallation scripts.
+-   Deployment guides in English and Chinese.
+
+These resources allow you to install the Gateway directly without
+manually setting up a Node.js project. Select the package and scripts
+for your platform, then follow the corresponding guide in
+`deployment/`.
+
+To install and run the project from source instead, continue with the
+instructions below.
+
+## Installation (from source)
 
 Clone the repository and install the dependencies:
 
@@ -87,8 +110,8 @@ Start the Gateway:
 npm start
 ```
 
-After the extension starts and registers with Roon, open **Roon \>
-Settings \> Extensions** and enable **HQPlayer Assistant**. The
+After the extension starts and registers with Roon, open **Roon >
+Settings > Extensions** and enable **HQPlayer Assistant**. The
 extension must be enabled in Roon before it can be used.
 
 The Gateway listens on port `9333` by default.
