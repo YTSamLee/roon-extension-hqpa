@@ -1,5 +1,7 @@
 # Roon Extension HQPA
 
+[English](README.md) | [简体中文](README-中文.md)
+
 一个通用型 Roon Extension，提供 HTTP/WebSocket Gateway，以及用于与 Roon API 交互的浏览器端 Web 示例。
 
 项目将 Roon Core 通信与 Web 界面分离。Gateway 负责 Core 发现、注册、连接生命周期管理、Transport、Browse、图片访问、Zones、Queues 和状态更新。Web 示例通过 HTTP 和 WebSocket 与 Gateway 通信。
@@ -130,7 +132,7 @@ Web 服务器默认监听端口 `9336`。
                    :9333
                   /     \\
              HTTP API  WebSocket
-                  \\     /
+                  \\\\     /
                Browser pages
                       |
                  Web Server
